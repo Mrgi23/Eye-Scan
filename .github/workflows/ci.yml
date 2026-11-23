@@ -12,6 +12,7 @@ permissions:
 env:
   WORK_DIR: "tests"
   OUTPUT_DIR: "coverage"
+  QT_WAYLAND_DISABLE_WINDOWDECORATION: 1
 
 jobs:
   test:
@@ -32,6 +33,9 @@ jobs:
 
       - name: Check Formatting
         run: ./scripts/clang-format.sh --check
+
+      - name: Setup Wayland
+        uses: ./.github/actions/wayland
 
       - name: Configure & Build
         run: ./scripts/build.sh --dir "${WORK_DIR}"
