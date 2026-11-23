@@ -1,0 +1,99 @@
+/*
+ * SPDX-License-Identifier: Apache-2.0
+ * Copyright (c) 2026 Aleksa Markovic <aleksamarkovic96@outlook.com>
+ */
+#include "ui/Matcher.hpp"
+
+#include <QFont>
+#include <QFormLayout>
+#include <QImage>
+#include <QMutexLocker>
+#include <QPixmap>
+#include <QVBoxLayout>
+#include <opencv2/imgproc.hpp>
+
+namespace ui
+{
+  Matcher::Matcher(QWidget* parent) : QWidget(parent)
+  {
+    m_imageLabel.setAlignment(Qt::AlignCenter);
+    m_imageLabel.setMinimumSize(600, 450);
+    m_imageLabel.setObjectName("imageLabel");
+
+    auto* form = new QFormLayout();
+
+    form->addRow("Match:", &m_matchLabel);
+    m_matchLabel.setObjectName("matchLabel");
+
+    form->addRow("ID:", &m_idLabel);
+    m_idLabel.setObjectName("idLabel");
+
+    form->addRow("First Name:", &m_firstNameLabel);
+    m_firstNameLabel.setObjectName("firstNameLabel");
+
+    form->addRow("Last Name:", &m_lastNameLabel);
+    m_lastNameLabel.setObjectName("lastNameLabel");
+
+    form->addRow("Modified At:", &m_modifiedAtLabel);
+    m_modifiedAtLabel.setObjectName("modifiedAtLabel");
+
+    form->addRow("Eye Codes:", &m_countLabel);
+    m_countLabel.setObjectName("countLabel");
+
+    form->addRow("Code File:", &m_codeFileLabel);
+    m_codeFileLabel.setObjectName("codeFileLabel");
+
+    form->addRow("Image File:", &m_imageFileLabel);
+    m_imageFileLabel.setObjectName("imageFileLabel");
+
+    auto* layout = new QVBoxLayout(this);
+    layout->addWidget(&m_imageLabel);
+    layout->addLayout(form);
+
+    QPalette palette;
+    palette.setColor(QPalette::Window, QColor("#000000"));
+    palette.setColor(QPalette::WindowText, QColor("#FFFFFF"));
+    setPalette(palette);
+    setAutoFillBackground(true);
+
+    QFont font;
+    font.setPointSize(12);
+    font.setBold(true);
+    setFont(font);
+  }
+
+  void Matcher::onNewPerson(const types::PersonView& person)
+  {
+    const QString path = QString::fromStdString(person.image);
+    const QPixmap pixmap = QPixmap::fromImage(QImage(path));
+    m_imageLabel.setPixmap(pixmap.scaled(
+      m_imageLabel.size(), Qt::KeepAspectRatio, Qt::SmoothTransformation
+    ));
+
+    const double match = 100.0 * person.match;
+    m_matchLabel.setText(QString("%1 %").arg(match, 0, 'f', 2));
+
+    QPalette palette = m_matchLabel.palette();
+    if (match >= 90.0)
+      palette.setColor(QPalette::WindowText, QColor("#7EE787"));
+    else if (match >= 80.0)
+      palette.setColor(QPalette::WindowText, QColor("#FFFF00"));
+    else
+      palette.setColor(QPalette::WindowText, QColor("#FF0000"));
+    m_matchLabel.setPalette(palette);
+
+    m_idLabel.setText(QString::fromStdString(person.id));
+    m_firstNameLabel.setText(QString::fromStdString(person.firstName));
+    m_lastNameLabel.setText(QString::fromStdString(person.lastName));
+    m_modifiedAtLabel.setText(QString::fromStdString(person.modifiedAt));
+    m_countLabel.setText(QString::number(person.count));
+    m_codeFileLabel.setText(
+      QString::fromStdString(std::format("{}.bin", person.index))
+    );
+    m_imageFileLabel.setText(
+      QString::fromStdString(std::format("{}.png", person.index))
+    );
+
+    show();
+  }
+} // namespace ui
