@@ -14,6 +14,34 @@
 namespace types
 {
   /**
+   * @struct Circle
+   * @brief Representation of a geometric circle.
+   *
+   * @param float The x-coordinate of the circle's center.
+   * @param float The y-coordinate of the circle's center.
+   * @param float The radius of the circle.
+   */
+  struct Circle
+  {
+    float x = 0.0f;
+    float y = 0.0f;
+    float r = 0.0f;
+  };
+
+  /**
+   * @struct EyeFeatures
+   * @brief Represents the detected eye features, including pupil and iris.
+   *
+   * @param Circle The detected pupil region.
+   * @param Circle The detected iris region.
+   */
+  struct EyeFeatures
+  {
+    Circle pupil;
+    Circle iris;
+  };
+
+  /**
    * @struct PersonView
    * @brief Lightweight view of a person for search results.
    *
