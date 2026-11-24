@@ -131,4 +131,4 @@ Deployed via GitHub Pages, coverage reports are accessible at:
 ## Next Steps
 For general project information, see the [README](../README.md).
 
-For a more in-depth look into the hardware components, see the [Hardware Components](HARDWARE.md).
+For a more detailed view of the detection algorithm, see the [Detection Algorithm](ALGORITHM.md).
