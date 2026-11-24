@@ -4,8 +4,11 @@
  */
 #pragma once
 
+#include <bitset>
 #include <cstddef>
 #include <string>
+
+constexpr size_t BITSET_SIZE = 2048;
 
 /**
  * @namespace types
@@ -26,6 +29,19 @@ namespace types
     float x = 0.0f;
     float y = 0.0f;
     float r = 0.0f;
+  };
+
+  /**
+   * @struct EyeCode
+   * @brief Encoded representation of the eye features.
+   *
+   * @param std::bitset<BITSET_SIZE> The encoded data.
+   * @param std::bitset<BITSET_SIZE> The mask indicating valid bits.
+   */
+  struct EyeCode
+  {
+    std::bitset<BITSET_SIZE> data;
+    std::bitset<BITSET_SIZE> mask = std::bitset<BITSET_SIZE>().set();
   };
 
   /**
