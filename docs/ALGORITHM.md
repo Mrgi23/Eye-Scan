@@ -29,7 +29,9 @@ Pupil localization is performed through the following operations:
 5. **Ellipse fitting**: Estimates the pupil centre and dimensions from the selected contour.
 
 Candidate circularity is evaluated using:
+
 $$C = \frac{4 \pi A}{P^2}$$
+
 where:
 - $A$ is the contour area.
 - $P$ is the contour perimeter.
@@ -43,7 +45,9 @@ The image is first rescaled relative to the detected pupil radius, allowing the 
 For each radius, the average intensity is calculated from valid sampling points. **Bilinear interpolation** is used to estimate intensities at fractional pixel coordinates.
 
 The radial intensity profile is then analysed to locate the strongest outward intensity increase:
+
 $$D(r) = I(r + \Delta r) - I(r - \Delta r)$$
+
 where:
 - $I(r)$ is the average intensity at radius $r$.
 - $\Delta r$ is a small radial offset used to compute the intensity difference.
@@ -60,8 +64,10 @@ Once the pupil and iris boundaries have been located, the iris texture is transf
 The iris occupies an annular region between the pupil and outer iris boundary. A **rubber-sheet** normalization model unwraps this region into a rectangular image using angular and radial coordinates.
 
 For each angular position, points are calculated on both the pupil and iris boundaries. Intermediate sampling positions are obtained through linear interpolation:
+
 $$x(\theta,\ r) = (1 - r) x_p(\theta) + r x_i(\theta)$$
 $$y(\theta,\ r) = (1 - r) y_p(\theta) + r y_i(\theta)$$
+
 where:
 - $r$ is the normalised radial position.
 - $\theta$ is the angular position.
@@ -91,7 +97,9 @@ A robust standard deviation estimate can be obtained from the MAD and used to id
 A one-dimensional **Log-Gabor** filter is applied along the angular direction of the normalised iris. The image is transformed into the frequency domain using the **Discrete Fourier Transform (DFT)**. Each radial row is processed independently.
 
 The **Log-Gabor** frequency response is defined as:
+
 $$G(f) = \exp \left( - \frac{(\log(f / f_0))^2}{2 (\log(\sigma / f_0))^2} \right)$$
+
 where:
 - $f$ is the spatial frequency.
 - $f_0$ is the filter's centre frequency.
@@ -102,9 +110,23 @@ The filter emphasises selected spatial frequency components associated with iris
 By retaining one side of the frequency spectrum, the algorithm produces complex-valued responses containing real and imaginary components. These components provide phase information used during binary feature encoding.
 
 ### Iris Code Generation
-The complex filter responses are spatially sampled to produce a compact binary iris template. Each complex response contributes two binary values determined by the signs of its real and imaginary components.
-$$b_{real} = \begin{cases} 1, & \text{if \ } \Re(z) \ge 0 \\ 0, & \text{otherwise} \end{cases}$$
-$$b_{imag} = \begin{cases} 1, & \text{if \ } \Im(z) \ge 0 \\ 0, & \text{otherwise} \end{cases}$$
+The complex filter responses are spatially sampled to produce a compact binary iris template. Each complex response contributes two binary values determined by the signs of its real and imaginary components:
+
+$$
+b_{real} =
+\begin{cases}
+1, & \text{if  } \Re(z) \ge 0 \\
+0, & \text{otherwise}
+\end{cases}
+$$
+
+$$
+b_{imag} =
+\begin{cases}
+1, & \text{if  } \Im(z) \ge 0 \\
+0, & \text{otherwise}
+\end{cases}
+$$
 
 Responses with very small magnitudes are more sensitive to noise and minor image variations. Such responses are treated as fragile features and excluded from reliable matching through the validity mask.
 
