@@ -70,6 +70,7 @@ Testing/
 coverage/
 
 # Database artifacts
+auth.json
 /database/
 
 # VS Code settings
