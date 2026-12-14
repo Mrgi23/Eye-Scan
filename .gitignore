@@ -38,7 +38,7 @@
 *.out
 *.app
 
-# Build directories
+# Build directories and artifacts
 [Bb]uild/
 [Bb]uild-*/
 cmake-build-*/
@@ -68,6 +68,9 @@ vcpkg_installed/
 Testing/
 .cache/
 coverage/
+
+# Database artifacts
+/database/
 
 # VS Code settings
 .vscode/
