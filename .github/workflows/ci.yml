@@ -34,7 +34,7 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Check Formatting
-        run: ./scripts/clang-format.sh check
+        run: ./scripts/clang-format.sh --check
 
       - name: Setup Wayland
         uses: ./.github/actions/wayland
