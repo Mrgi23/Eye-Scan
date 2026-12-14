@@ -84,7 +84,31 @@ This convention guarantees full traceability from a generated biometric template
 
 The total number of template-image pairs is recorded within **metadata.json**.
 
+## Matching
+**Eye Scan** performs biometric recognition against the local repository, allowing identification without continuous access to cloud storage.
+
+During recognition, the newly generated iris template is compared against the stored templates of enrolled individuals. Each comparison uses the binary iris codes and their corresponding validity masks to determine the degree of similarity.
+
+### Template Matching
+Similarity is evaluated using the masked **Hamming distance**, which measures the proportion of differing bits between two iris templates while excluding unreliable regions.
+
+The masked **Hamming distance** is computed as:
+$$HD = \frac{\sum_i (A[i] \oplus B[i]) \cdot M[i]}{\sum_i M[i]}$$
+where:
+- $A$ and $B$ are the binary iris templates.
+- $M$ is the combined validity mask indicating reliable bits.
+
+Only bits considered valid in both templates contribute to the comparison. A lower **Hamming distance** indicates higher similarity between the templates.
+
+### Rotation Compensation
+Differences in eye orientation between captures may cause angular misalignment of iris features.
+
+To compensate for this, one template is circularly shifted through a predefined range of angular offsets. The Hamming distance is calculated for each alignment, and the minimum distance is retained as the final similarity measure.
+$$HD_{min} = \min_{\theta} HD(A,\ B_\theta)$$
+where:
+- $\theta$ is the angular offset applied to template $B$ during circular shifting.
+
 ## Next Steps
 For details on testing and validation methods used in this system, see [Testing & Validation](TESTING.md).
 
-For a more in-depth look into the hardware components, see the [Hardware Components](HARDWARE.md).
+For a more detailed view of the detection algorithm, see the [Detection Algorithm](ALGORITHM.md).
