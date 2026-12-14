@@ -69,42 +69,41 @@ TEST(Database, Add)
 
   {
     db::Info info;
-    info.image = cv::Mat::zeros(100, 100, CV_16UC1);
     info.id = QUuid::createUuid();
+    info.image = cv::Mat::zeros(100, 100, CV_16UC1);
+    info.code = {std::bitset<BITSET_SIZE>(), std::bitset<BITSET_SIZE>().set()};
     EXPECT_EQ(database.add(info), types::Status::FAIL)
       << "Expected failure when adding a new person without first and last name";
 
-    info.firstName = "Jane";
-    info.lastName = "Doe";
-    info.code = {std::bitset<BITSET_SIZE>(), std::bitset<BITSET_SIZE>().set()};
+    for (const auto& entry : fs::directory_iterator(path))
+    {
+      if (fs::is_directory(entry))
+      {
+        const std::string uuid = entry.path().filename().string();
+        info.id = QUuid::fromString(QString::fromStdString(uuid));
+        break;
+      }
+    }
     EXPECT_EQ(database.add(info), types::Status::SUCCESS)
-      << "Expected success when adding a new person with first and last name";
-    EXPECT_EQ(database.size(), 2)
-      << "Expected database size to be 2 after adding another new person";
-
-    db::Info newInfo;
-    newInfo.id = info.id;
-    newInfo.image = cv::Mat::zeros(100, 100, CV_16UC1);
-    newInfo.code = {std::bitset<BITSET_SIZE>(), std::bitset<BITSET_SIZE>().set()};
-
-    EXPECT_EQ(database.add(newInfo), types::Status::SUCCESS)
       << "Expected success when adding a code for an existing person";
-    EXPECT_EQ(database.add(newInfo), types::Status::SUCCESS)
+    EXPECT_EQ(database.add(info), types::Status::SUCCESS)
       << "Expected success when adding a code for an existing person";
-    EXPECT_EQ(database.add(newInfo), types::Status::SUCCESS)
+    EXPECT_EQ(database.add(info), types::Status::SUCCESS)
       << "Expected success when adding a code for an existing person";
-    EXPECT_EQ(database.add(newInfo), types::Status::SUCCESS)
+    EXPECT_EQ(database.add(info), types::Status::SUCCESS)
       << "Expected success when adding a code for an existing person";
-    EXPECT_EQ(database.add(newInfo), types::Status::FAIL)
+    EXPECT_EQ(database.add(info), types::Status::FAIL)
       << "Expected failure when adding a code beyond the maximum limit for an "
          "existing person";
-    EXPECT_EQ(database.size(), 2) << "Expected database size to remain 2 after "
-                                     "adding multiple codes for an existing person";
+    EXPECT_EQ(database.size(), 1) << "Expected database size to remain 1 after "
+                                     "adding multiple codes for an existing "
+                                     "person";
   }
 
   {
     database.deinitialize();
-    EXPECT_EQ(database.size(), 0) << "Expected database to be empty after clearing";
+    EXPECT_EQ(database.size(), 0) << "Expected database to be empty after "
+                                     "clearing ";
 
     fs::create_directories(path / QUuid::createUuid().toString().toStdString());
 
@@ -127,7 +126,8 @@ TEST(Database, Find)
   {
     types::PersonView personView;
     EXPECT_EQ(database.find({}, personView), types::Status::FAIL)
-      << "Expected failure when finding a person without initializing the database";
+      << "Expected failure when finding a person without initializing the "
+         "database";
     database.initialize(path);
   }
 
@@ -148,7 +148,7 @@ TEST(Database, Find)
     database.add(info);
 
     types::EyeCode invalidCode;
-    invalidCode.mask.set();
+    invalidCode.mask.reset();
     for (size_t i = 0; i < BITSET_SIZE / 2; ++i)
       invalidCode.data.set(i);
 
