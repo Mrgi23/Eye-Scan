@@ -29,7 +29,7 @@ else
   while IFS= read -r FILE; do
     FILES+=("$FILE")
   done < <(
-    find ./inc ./src \( -name "*.hpp" -o -name "*.cpp" \)
+    find ./inc ./src ./tests \( -name "*.hpp" -o -name "*.cpp" \)
   )
 fi
 
