@@ -8,10 +8,32 @@
 #include <nlohmann/json.hpp>
 #include <opencv2/imgcodecs.hpp>
 
+#include <algorithm>
+#include <cmath>
 #include <fstream>
 #include <limits>
 
-constexpr double MATCH_THRESHOLD = 0.35;
+namespace
+{
+  constexpr size_t CODE_ROWS = 8;
+  constexpr size_t ROW_BITS = BITSET_SIZE / CODE_ROWS;
+  constexpr int MAX_SAMPLES = 4;
+  constexpr size_t MIN_VALID_BITS = 512;
+  constexpr double NORMALIZATION_BITS = 911.0;
+  constexpr double MATCH_THRESHOLD = 0.3;
+
+  std::bitset<BITSET_SIZE> rotate(const std::bitset<BITSET_SIZE>& bits, int samples)
+  {
+    const size_t shift =
+      static_cast<size_t>((samples * 2 % ROW_BITS + ROW_BITS) % ROW_BITS);
+
+    std::bitset<BITSET_SIZE> result;
+    for (size_t row = 0; row < CODE_ROWS; ++row)
+      for (size_t i = 0; i < ROW_BITS; ++i)
+        result[row * ROW_BITS + (i + shift) % ROW_BITS] = bits[row * ROW_BITS + i];
+    return result;
+  }
+} // namespace
 
 namespace db
 {
@@ -67,25 +89,13 @@ namespace db
     if (info.id.has_value())
     {
       if (m_people.find(*info.id) == m_people.end())
-      {
-        if (!info.firstName.has_value() || !info.lastName.has_value())
-          return logger::Warning(
-            "Database: First name and last name must be provided for new person."
-          );
+        return logger::Warning("Database: Person with the given ID does not exist.");
 
-        person.id = *info.id;
-        person.firstName = *info.firstName;
-        person.lastName = *info.lastName;
-        person.count = 0;
-      }
-      else
-      {
-        person = m_people.at(*info.id);
-        if (person.count == MAX_CODES)
-          return logger::Warning(
-            "Database: Maximum number of codes reached for this person."
-          );
-      }
+      person = m_people.at(*info.id);
+      if (person.count == MAX_CODES)
+        return logger::Warning(
+          "Database: Maximum number of codes reached for this person."
+        );
     }
     else
     {
@@ -102,7 +112,8 @@ namespace db
 
     person.modifiedAt = QDateTime::currentDateTime();
 
-    const fs::path dir = m_path / person.id.toString().toStdString();
+    const fs::path dir =
+      m_path / person.id.toString(QUuid::WithoutBraces).toStdString();
     const fs::path image = dir / "images" / std::format("{}.png", person.count);
     person.images[person.count] = QString::fromStdString(image.string());
     person.codes[person.count++] = info.code;
@@ -154,11 +165,22 @@ namespace db
 
   double Database::distance(const types::EyeCode& lhs, const types::EyeCode& rhs)
   {
-    const std::bitset<BITSET_SIZE> valid = lhs.mask & rhs.mask;
-    const std::bitset<BITSET_SIZE> diff = (lhs.data ^ rhs.data) & valid;
+    double best = 1.0;
+    for (int samples = -MAX_SAMPLES; samples <= MAX_SAMPLES; ++samples)
+    {
+      const std::bitset<BITSET_SIZE> valid = lhs.mask & rotate(rhs.mask, samples);
+      if (valid.count() < MIN_VALID_BITS)
+        continue;
 
-    const size_t validCount = valid.count();
-    return validCount ? static_cast<double>(diff.count()) / validCount : 1.0;
+      const std::bitset<BITSET_SIZE> diff =
+        (lhs.data ^ rotate(rhs.data, samples)) & valid;
+      const double hamming = static_cast<double>(diff.count()) / valid.count();
+
+      const double distance =
+        0.5 - (0.5 - hamming) * std::sqrt(valid.count() / NORMALIZATION_BITS);
+      best = std::min(best, std::clamp(distance, 0.0, 1.0));
+    }
+    return best;
   }
 
   size_t Database::size() const noexcept
@@ -229,7 +251,7 @@ namespace db
 
     const auto metadataPath = dir / "metadata.json";
     nlohmann::json json;
-    json["id"] = person.id.toString().toStdString();
+    json["id"] = person.id.toString(QUuid::WithoutBraces).toStdString();
     json["firstName"] = person.firstName.toStdString();
     json["lastName"] = person.lastName.toStdString();
     json["modifiedAt"] = person.modifiedAt.toString(Qt::ISODate).toStdString();
