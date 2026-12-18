@@ -132,7 +132,7 @@ namespace db
      *
      * @param types::EyeCode The first eye code.
      * @param types::EyeCode The second eye code.
-     * @return double The computed distance.
+     * @return double The computed distance (from 0.0 to 1.0).
      */
     static double distance(const types::EyeCode&, const types::EyeCode&);
 
