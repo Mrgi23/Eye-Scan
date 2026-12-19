@@ -8,6 +8,8 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+using ::testing::StrictMock;
+
 class MockGPU : public hardware::IGPU
 {
 public:
@@ -30,7 +32,7 @@ public:
 TEST(Display, Initialization)
 {
   {
-    auto engine = std::make_unique<MockGPU>();
+    auto engine = std::make_unique<StrictMock<MockGPU>>();
     EXPECT_CALL(*engine, open).WillOnce(testing::Return(types::Status::FAIL));
 
     DisplayTest display;
@@ -42,7 +44,7 @@ TEST(Display, Initialization)
   }
 
   {
-    auto engine = std::make_unique<MockGPU>();
+    auto engine = std::make_unique<StrictMock<MockGPU>>();
     EXPECT_CALL(*engine, open).WillOnce(testing::Return(types::Status::SUCCESS));
     EXPECT_CALL(*engine, close).Times(1);
 
@@ -57,7 +59,7 @@ TEST(Display, Initialization)
   {
     using ::testing::AnyNumber;
 
-    auto engine = std::make_unique<MockGPU>();
+    auto engine = std::make_unique<StrictMock<MockGPU>>();
     EXPECT_CALL(*engine, open).WillOnce(testing::Return(types::Status::SUCCESS));
     EXPECT_CALL(*engine, render).Times(AnyNumber());
     EXPECT_CALL(*engine, close).Times(1);

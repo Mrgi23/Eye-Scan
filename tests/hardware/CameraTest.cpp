@@ -7,6 +7,8 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+using ::testing::StrictMock;
+
 class MockCameraDriver : public hardware::drivers::ICameraDriver
 {
 public:
@@ -39,7 +41,7 @@ TEST(Camera, Open)
   using ::testing::Return;
 
   {
-    auto driver = std::make_unique<MockCameraDriver>();
+    auto driver = std::make_unique<StrictMock<MockCameraDriver>>();
     EXPECT_CALL(*driver, isOpen).WillOnce(Return(true));
 
     CameraTest camera;
@@ -49,7 +51,7 @@ TEST(Camera, Open)
   }
 
   {
-    auto driver = std::make_unique<MockCameraDriver>();
+    auto driver = std::make_unique<StrictMock<MockCameraDriver>>();
     EXPECT_CALL(*driver, isOpen).WillOnce(Return(false));
     EXPECT_CALL(*driver, open).Times(1);
 
@@ -65,7 +67,7 @@ TEST(Camera, Configure)
   using ::testing::Return;
 
   {
-    auto driver = std::make_unique<MockCameraDriver>();
+    auto driver = std::make_unique<StrictMock<MockCameraDriver>>();
     EXPECT_CALL(*driver, isOpen).WillOnce(Return(false));
 
     CameraTest camera;
@@ -77,7 +79,7 @@ TEST(Camera, Configure)
   }
 
   {
-    auto driver = std::make_unique<MockCameraDriver>();
+    auto driver = std::make_unique<StrictMock<MockCameraDriver>>();
     EXPECT_CALL(*driver, isOpen).WillOnce(Return(true));
     EXPECT_CALL(*driver, isActive).WillOnce(Return(true));
 
@@ -90,7 +92,7 @@ TEST(Camera, Configure)
   }
 
   {
-    auto driver = std::make_unique<MockCameraDriver>();
+    auto driver = std::make_unique<StrictMock<MockCameraDriver>>();
     EXPECT_CALL(*driver, isOpen).WillOnce(Return(true));
     EXPECT_CALL(*driver, isActive).WillOnce(Return(false));
     EXPECT_CALL(*driver, configure).Times(1);
@@ -105,7 +107,7 @@ TEST(Camera, Configure)
   }
 
   {
-    auto driver = std::make_unique<MockCameraDriver>();
+    auto driver = std::make_unique<StrictMock<MockCameraDriver>>();
     EXPECT_CALL(*driver, isOpen).WillOnce(Return(true));
     EXPECT_CALL(*driver, isActive).WillOnce(Return(false));
     EXPECT_CALL(*driver, configure).Times(1);
@@ -125,7 +127,7 @@ TEST(Camera, Start)
   using ::testing::Return;
 
   {
-    auto driver = std::make_unique<MockCameraDriver>();
+    auto driver = std::make_unique<StrictMock<MockCameraDriver>>();
     EXPECT_CALL(*driver, isOpen).WillOnce(Return(false));
 
     CameraTest camera;
@@ -134,7 +136,7 @@ TEST(Camera, Start)
   }
 
   {
-    auto driver = std::make_unique<MockCameraDriver>();
+    auto driver = std::make_unique<StrictMock<MockCameraDriver>>();
     EXPECT_CALL(*driver, isOpen).WillOnce(Return(true));
     EXPECT_CALL(*driver, isConfigured).WillOnce(Return(false));
 
@@ -144,7 +146,7 @@ TEST(Camera, Start)
   }
 
   {
-    auto driver = std::make_unique<MockCameraDriver>();
+    auto driver = std::make_unique<StrictMock<MockCameraDriver>>();
     EXPECT_CALL(*driver, isOpen).WillOnce(Return(true));
     EXPECT_CALL(*driver, isConfigured).WillOnce(Return(true));
     EXPECT_CALL(*driver, isActive).WillOnce(Return(true));
@@ -156,7 +158,7 @@ TEST(Camera, Start)
   }
 
   {
-    auto driver = std::make_unique<MockCameraDriver>();
+    auto driver = std::make_unique<StrictMock<MockCameraDriver>>();
     EXPECT_CALL(*driver, isOpen).WillOnce(Return(true));
     EXPECT_CALL(*driver, isConfigured).WillOnce(Return(true));
     EXPECT_CALL(*driver, isActive).Times(2).WillRepeatedly(Return(false));
@@ -168,7 +170,7 @@ TEST(Camera, Start)
   }
 
   {
-    auto driver = std::make_unique<MockCameraDriver>();
+    auto driver = std::make_unique<StrictMock<MockCameraDriver>>();
     EXPECT_CALL(*driver, isOpen).WillOnce(Return(true));
     EXPECT_CALL(*driver, isConfigured).WillOnce(Return(true));
     EXPECT_CALL(*driver, isActive)
@@ -189,7 +191,7 @@ TEST(Camera, Capture)
   using ::testing::Return;
 
   {
-    auto driver = std::make_unique<MockCameraDriver>();
+    auto driver = std::make_unique<StrictMock<MockCameraDriver>>();
     EXPECT_CALL(*driver, isOpen).WillOnce(Return(false));
 
     CameraTest camera;
@@ -201,7 +203,7 @@ TEST(Camera, Capture)
   }
 
   {
-    auto driver = std::make_unique<MockCameraDriver>();
+    auto driver = std::make_unique<StrictMock<MockCameraDriver>>();
     EXPECT_CALL(*driver, isOpen).WillOnce(Return(true));
     EXPECT_CALL(*driver, isConfigured).WillOnce(Return(false));
 
@@ -214,7 +216,7 @@ TEST(Camera, Capture)
   }
 
   {
-    auto driver = std::make_unique<MockCameraDriver>();
+    auto driver = std::make_unique<StrictMock<MockCameraDriver>>();
     EXPECT_CALL(*driver, isOpen).WillOnce(Return(true));
     EXPECT_CALL(*driver, isConfigured).WillOnce(Return(true));
     EXPECT_CALL(*driver, isActive).WillOnce(Return(false));
@@ -228,7 +230,7 @@ TEST(Camera, Capture)
   }
 
   {
-    auto driver = std::make_unique<MockCameraDriver>();
+    auto driver = std::make_unique<StrictMock<MockCameraDriver>>();
     EXPECT_CALL(*driver, isOpen).WillOnce(Return(true));
     EXPECT_CALL(*driver, isConfigured).WillOnce(Return(true));
     EXPECT_CALL(*driver, isActive).WillOnce(Return(true));
@@ -243,7 +245,7 @@ TEST(Camera, Capture)
   }
 
   {
-    auto driver = std::make_unique<MockCameraDriver>();
+    auto driver = std::make_unique<StrictMock<MockCameraDriver>>();
     EXPECT_CALL(*driver, isOpen).WillOnce(Return(true));
     EXPECT_CALL(*driver, isConfigured).WillOnce(Return(true));
     EXPECT_CALL(*driver, isActive).WillOnce(Return(true));
@@ -263,7 +265,7 @@ TEST(Camera, Stop)
   using ::testing::Return;
 
   {
-    auto driver = std::make_unique<MockCameraDriver>();
+    auto driver = std::make_unique<StrictMock<MockCameraDriver>>();
     EXPECT_CALL(*driver, isOpen).WillOnce(Return(false));
 
     CameraTest camera;
@@ -272,7 +274,7 @@ TEST(Camera, Stop)
   }
 
   {
-    auto driver = std::make_unique<MockCameraDriver>();
+    auto driver = std::make_unique<StrictMock<MockCameraDriver>>();
     EXPECT_CALL(*driver, isOpen).WillOnce(Return(true));
     EXPECT_CALL(*driver, isActive).WillOnce(Return(false));
 
@@ -283,7 +285,7 @@ TEST(Camera, Stop)
   }
 
   {
-    auto driver = std::make_unique<MockCameraDriver>();
+    auto driver = std::make_unique<StrictMock<MockCameraDriver>>();
     EXPECT_CALL(*driver, isOpen).WillOnce(Return(true));
     EXPECT_CALL(*driver, isActive).WillOnce(Return(true));
     EXPECT_CALL(*driver, stop).Times(1);
@@ -300,7 +302,7 @@ TEST(Camera, Close)
   using ::testing::Return;
 
   {
-    auto driver = std::make_unique<MockCameraDriver>();
+    auto driver = std::make_unique<StrictMock<MockCameraDriver>>();
     EXPECT_CALL(*driver, isOpen).WillOnce(Return(false));
 
     CameraTest camera;
@@ -310,7 +312,7 @@ TEST(Camera, Close)
   }
 
   {
-    auto driver = std::make_unique<MockCameraDriver>();
+    auto driver = std::make_unique<StrictMock<MockCameraDriver>>();
     EXPECT_CALL(*driver, isOpen).WillOnce(Return(true));
     EXPECT_CALL(*driver, isActive).WillOnce(Return(true));
 
@@ -320,7 +322,7 @@ TEST(Camera, Close)
   }
 
   {
-    auto driver = std::make_unique<MockCameraDriver>();
+    auto driver = std::make_unique<StrictMock<MockCameraDriver>>();
     EXPECT_CALL(*driver, isOpen).WillOnce(Return(true));
     EXPECT_CALL(*driver, isActive).WillOnce(Return(false));
     EXPECT_CALL(*driver, close).Times(1);
