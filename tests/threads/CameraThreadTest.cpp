@@ -9,6 +9,8 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+using ::testing::StrictMock;
+
 class MockCamera : public hardware::ICamera
 {
 public:
@@ -39,7 +41,7 @@ TEST(CameraThread, Initialize)
   using ::testing::Return;
 
   {
-    auto camera = std::make_unique<MockCamera>();
+    auto camera = std::make_unique<StrictMock<MockCamera>>();
     EXPECT_CALL(*camera, open("imx477")).WillOnce(Return(types::Status::FAIL));
     EXPECT_CALL(*camera, close).Times(1);
 
@@ -50,7 +52,7 @@ TEST(CameraThread, Initialize)
   }
 
   {
-    auto camera = std::make_unique<MockCamera>();
+    auto camera = std::make_unique<StrictMock<MockCamera>>();
     EXPECT_CALL(*camera, open("imx477")).WillOnce(Return(types::Status::SUCCESS));
     EXPECT_CALL(*camera, close).Times(1);
 
@@ -66,7 +68,7 @@ TEST(CameraThread, Run)
   using ::testing::Return;
 
   {
-    auto camera = std::make_unique<MockCamera>();
+    auto camera = std::make_unique<StrictMock<MockCamera>>();
     EXPECT_CALL(*camera, configure).WillOnce(Return(types::Status::FAIL));
     EXPECT_CALL(*camera, close).Times(1);
 
@@ -79,7 +81,7 @@ TEST(CameraThread, Run)
   }
 
   {
-    auto camera = std::make_unique<MockCamera>();
+    auto camera = std::make_unique<StrictMock<MockCamera>>();
     EXPECT_CALL(*camera, configure).WillOnce(Return(types::Status::SUCCESS));
     EXPECT_CALL(*camera, start).WillOnce(Return(types::Status::FAIL));
     EXPECT_CALL(*camera, close).Times(1);
@@ -95,7 +97,7 @@ TEST(CameraThread, Run)
   {
     using ::testing::AnyNumber;
 
-    auto camera = std::make_unique<MockCamera>();
+    auto camera = std::make_unique<StrictMock<MockCamera>>();
     EXPECT_CALL(*camera, configure)
       .Times(2)
       .WillRepeatedly(Return(types::Status::SUCCESS));
@@ -122,7 +124,7 @@ TEST(CameraThread, Stop)
   using ::testing::AnyNumber;
   using ::testing::Return;
 
-  auto camera = std::make_unique<MockCamera>();
+  auto camera = std::make_unique<StrictMock<MockCamera>>();
   EXPECT_CALL(*camera, configure).WillOnce(Return(types::Status::SUCCESS));
   EXPECT_CALL(*camera, start).WillOnce(Return(types::Status::SUCCESS));
   EXPECT_CALL(*camera, capture).Times(AnyNumber());
@@ -164,7 +166,7 @@ TEST(CameraThread, NewFrame)
   };
 
   {
-    auto camera = std::make_unique<MockCamera>();
+    auto camera = std::make_unique<StrictMock<MockCamera>>();
     EXPECT_CALL(*camera, configure).WillOnce(Return(types::Status::SUCCESS));
     EXPECT_CALL(*camera, start).WillOnce(Return(types::Status::SUCCESS));
     EXPECT_CALL(*camera, capture).WillRepeatedly(snapshot);
@@ -196,7 +198,7 @@ TEST(CameraThread, NewFrame)
   }
 
   {
-    auto camera = std::make_unique<MockCamera>();
+    auto camera = std::make_unique<StrictMock<MockCamera>>();
     EXPECT_CALL(*camera, configure).WillOnce(Return(types::Status::SUCCESS));
     EXPECT_CALL(*camera, start).WillOnce(Return(types::Status::SUCCESS));
     EXPECT_CALL(*camera, capture).WillOnce(snapshot);

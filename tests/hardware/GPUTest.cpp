@@ -7,6 +7,8 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+using ::testing::StrictMock;
+
 class MockGPUDriver : public hardware::drivers::IGPUDriver
 {
 public:
@@ -31,7 +33,7 @@ TEST(GPU, Open)
   using ::testing::Return;
 
   {
-    auto driver = std::make_unique<MockGPUDriver>();
+    auto driver = std::make_unique<StrictMock<MockGPUDriver>>();
     EXPECT_CALL(*driver, isOpen).WillOnce(Return(true));
 
     GPUTest gpu;
@@ -41,7 +43,7 @@ TEST(GPU, Open)
   }
 
   {
-    auto driver = std::make_unique<MockGPUDriver>();
+    auto driver = std::make_unique<StrictMock<MockGPUDriver>>();
     EXPECT_CALL(*driver, isOpen).Times(2).WillRepeatedly(Return(false));
     EXPECT_CALL(*driver, open).Times(1);
     EXPECT_CALL(*driver, close).Times(1);
@@ -52,7 +54,7 @@ TEST(GPU, Open)
   }
 
   {
-    auto driver = std::make_unique<MockGPUDriver>();
+    auto driver = std::make_unique<StrictMock<MockGPUDriver>>();
     EXPECT_CALL(*driver, isOpen)
       .Times(2)
       .WillOnce(Return(false))
@@ -71,7 +73,7 @@ TEST(GPU, Render)
   using ::testing::Return;
 
   {
-    auto driver = std::make_unique<MockGPUDriver>();
+    auto driver = std::make_unique<StrictMock<MockGPUDriver>>();
     EXPECT_CALL(*driver, isOpen).WillOnce(Return(false));
 
     GPUTest gpu;
@@ -81,7 +83,7 @@ TEST(GPU, Render)
   }
 
   {
-    auto driver = std::make_unique<MockGPUDriver>();
+    auto driver = std::make_unique<StrictMock<MockGPUDriver>>();
     EXPECT_CALL(*driver, isOpen).WillOnce(Return(true));
     EXPECT_CALL(*driver, addTexture).WillOnce(Return(false));
 
@@ -92,7 +94,7 @@ TEST(GPU, Render)
   }
 
   {
-    auto driver = std::make_unique<MockGPUDriver>();
+    auto driver = std::make_unique<StrictMock<MockGPUDriver>>();
     EXPECT_CALL(*driver, isOpen).WillOnce(Return(true));
     EXPECT_CALL(*driver, addTexture).WillOnce(Return(true));
     EXPECT_CALL(*driver, draw).Times(1);
@@ -109,7 +111,7 @@ TEST(GPU, Close)
   using ::testing::Return;
 
   {
-    auto driver = std::make_unique<MockGPUDriver>();
+    auto driver = std::make_unique<StrictMock<MockGPUDriver>>();
     EXPECT_CALL(*driver, isOpen).WillOnce(Return(false));
 
     GPUTest gpu;
@@ -119,7 +121,7 @@ TEST(GPU, Close)
   }
 
   {
-    auto driver = std::make_unique<MockGPUDriver>();
+    auto driver = std::make_unique<StrictMock<MockGPUDriver>>();
     EXPECT_CALL(*driver, isOpen).WillOnce(Return(true));
     EXPECT_CALL(*driver, close).Times(1);
 

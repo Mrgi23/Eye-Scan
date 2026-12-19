@@ -7,6 +7,8 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+using ::testing::StrictMock;
+
 class MockDMADriver : public hardware::drivers::IDMADriver
 {
 public:
@@ -29,7 +31,7 @@ TEST(DMA, Connect)
   using ::testing::Return;
 
   {
-    auto driver = std::make_unique<MockDMADriver>();
+    auto driver = std::make_unique<StrictMock<MockDMADriver>>();
     EXPECT_CALL(*driver, connect).WillOnce(Return(false));
 
     DMATest dma;
@@ -50,7 +52,7 @@ TEST(DMA, Connect)
       .offset = 0,
       .fd = 5
     };
-    auto driver = std::make_unique<MockDMADriver>();
+    auto driver = std::make_unique<StrictMock<MockDMADriver>>();
     EXPECT_CALL(*driver, connect).WillOnce(Return(true));
     EXPECT_CALL(*driver, memory).WillOnce(ReturnRef(vmem));
 
@@ -74,7 +76,7 @@ TEST(DMA, CPU)
 {
   using ::testing::Return;
   {
-    auto driver = std::make_unique<MockDMADriver>();
+    auto driver = std::make_unique<StrictMock<MockDMADriver>>();
     EXPECT_CALL(*driver, cpu).WillOnce(Return(false));
 
     DMATest dma;
@@ -86,7 +88,7 @@ TEST(DMA, CPU)
   }
 
   {
-    auto driver = std::make_unique<MockDMADriver>();
+    auto driver = std::make_unique<StrictMock<MockDMADriver>>();
     EXPECT_CALL(*driver, cpu(::testing::_))
       .WillOnce(
         [](uint16_t*& out)
