@@ -39,6 +39,7 @@
 *.app
 
 # Build directories and artifacts
+bin/
 [Bb]uild/
 [Bb]uild-*/
 cmake-build-*/

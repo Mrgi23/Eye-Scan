@@ -1,0 +1,31 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = "configure" ]; then
+  # Create EyeScanner group if it doesn't exist
+  if ! getent group eyescanner >/dev/null; then
+    groupadd --system eyescanner
+  fi
+
+  # Configure authentication permissions
+  AUTH_FILE="/etc/eyescanner/auth.json"
+  if [ -f "$AUTH_FILE" ]; then
+    chown root:eyescanner "$AUTH_FILE"
+    chmod 640 "$AUTH_FILE"
+  fi
+
+  # Configure database permissions
+  DATABASE_DIR="/var/lib/eyescanner/database"
+  if [ -d "$DATABASE_DIR" ]; then
+    chown root:eyescanner "$DATABASE_DIR"
+    chmod 2770 "$DATABASE_DIR"
+  fi
+
+  echo "EyeScanner installed successfully."
+  echo "Add your application user to the eyescanner group:"
+  echo "  sudo usermod -aG eyescanner <username>"
+  echo "Then log out and back in."
+  echo "Configure your SAS token in /etc/eyescanner/auth.json"
+fi
+
+exit 0

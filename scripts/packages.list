@@ -2,6 +2,7 @@ build-essential
 cmake
 clang-format
 curl
+file
 gcc
 g++
 git
