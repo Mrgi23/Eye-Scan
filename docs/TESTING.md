@@ -92,7 +92,7 @@ ninja coverage
 ```
 Perform coverage analysis using provided build script:
 ```sh
-./scripts/build.sh --dir ./tests # --clean for clean build, --rebuild for building from scratch
+./scripts/build.sh --dir ./tests # --clean for clean build, --rebuild for new build
 ./scripts/run-tests.sh --coverage # --output-dir <dir> for saving coverage reports
 ```
 
@@ -113,6 +113,9 @@ The pipeline is structured into the following stages:
 | **Format**              | Checks and enforces code formatting                        |
 | **Build**               | Compiles C++ tests                                         |
 | **Test**                | Runs tests, and generates coverage reports                 |
+| **Deploy (coverage)**   | Publishes reports via **GitHub Pages** (only `main`)       |
+| **Deploy (release)**    | Creates a new release based on the version   (only `main`) |
+| **Deploy (tag)**        | Creates new tag based on the release version (only `main`) |
 
 ### When Does CI/CD Run?
 The CI/CD pipeline is triggered in the following cases:
@@ -129,6 +132,6 @@ Deployed via GitHub Pages, coverage reports are accessible at:
 - [C++ Code Coverage Report](https://mrgi23.github.io/Eye-Scan/)
 
 ## Next Steps
-For general project information, see the [README](../README.md).
+For instructions on building and running the project, see the [Building Guide](BUILD.md).
 
 For information on data repository infrastructure, see the [Database Infrastructure](DATABASE.md).
