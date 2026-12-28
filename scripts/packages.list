@@ -1,0 +1,16 @@
+build-essential
+cmake
+clang-format
+curl
+gcc
+g++
+git
+gpg
+lcov
+libcamera-dev
+libdrm-dev
+libegl1-mesa-dev
+libgles2-mesa-dev
+ninja-build
+pipx
+pkg-config
