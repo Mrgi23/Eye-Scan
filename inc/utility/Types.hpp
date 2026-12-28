@@ -4,8 +4,11 @@
  */
 #pragma once
 
+#include <bitset>
 #include <cstddef>
 #include <string>
+
+constexpr size_t BITSET_SIZE = 2048;
 
 /**
  * @namespace types
@@ -13,6 +16,47 @@
  */
 namespace types
 {
+  /**
+   * @struct Circle
+   * @brief Representation of a geometric circle.
+   *
+   * @param float The x-coordinate of the circle's center.
+   * @param float The y-coordinate of the circle's center.
+   * @param float The radius of the circle.
+   */
+  struct Circle
+  {
+    float x = 0.0f;
+    float y = 0.0f;
+    float r = 0.0f;
+  };
+
+  /**
+   * @struct EyeCode
+   * @brief Encoded representation of the eye features.
+   *
+   * @param std::bitset<BITSET_SIZE> The encoded data.
+   * @param std::bitset<BITSET_SIZE> The mask indicating valid bits.
+   */
+  struct EyeCode
+  {
+    std::bitset<BITSET_SIZE> data;
+    std::bitset<BITSET_SIZE> mask = std::bitset<BITSET_SIZE>().set();
+  };
+
+  /**
+   * @struct EyeFeatures
+   * @brief Represents the detected eye features, including pupil and iris.
+   *
+   * @param Circle The detected pupil region.
+   * @param Circle The detected iris region.
+   */
+  struct EyeFeatures
+  {
+    Circle pupil;
+    Circle iris;
+  };
+
   /**
    * @struct PersonView
    * @brief Lightweight view of a person for search results.
