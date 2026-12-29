@@ -20,6 +20,7 @@ The implementation is driven by the requirements of embedded hardware, with emph
 - [**Detection Algorithm**](docs/ALGORITHM.md) – Details on the detection and encoding algorithm.
 - [**Database Infrastructure**](docs/DATABASE.md) – Information on the data storage infrastructure.
 - [**Testing & Validation**](docs/TESTING.md) – Information on testing procedures and validation methods.
+- [**Building Guide**](docs/BUILD.md) – Instructions on building and running the project.
 
 ## Authors and Acknowledgments
 ### Author

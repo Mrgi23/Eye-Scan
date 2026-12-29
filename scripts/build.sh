@@ -6,6 +6,7 @@ set -euo pipefail
 WORK_DIR="."
 CLEAN=false
 REBUILD=false
+PACKAGE=false
 SUDO=False
 while [[ "$#" -gt 0 ]]; do
   case "$1" in
@@ -24,6 +25,10 @@ while [[ "$#" -gt 0 ]]; do
       ;;
     --rebuild)
       REBUILD=true
+      shift
+      ;;
+    --package)
+      PACKAGE=true
       shift
       ;;
     *)
@@ -65,6 +70,14 @@ fi
 # Build the project with CMake
 if [[ "$CLEAN" == "true" ]]; then
   BUILD_ARGS+=(--clean-first)
+fi
+
+if [[ "$PACKAGE" == "true" ]]; then
+  if [[ -f build/Release/CPackConfig.cmake ]]; then
+    BUILD_ARGS+=(--target package)
+  else
+    echo "Package target not available, skipping packaging."
+  fi
 fi
 
 cmake --build "${BUILD_ARGS[@]}"
