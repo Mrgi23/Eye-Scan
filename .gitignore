@@ -38,7 +38,8 @@
 *.out
 *.app
 
-# Build directories
+# Build directories and artifacts
+bin/
 [Bb]uild/
 [Bb]uild-*/
 cmake-build-*/
@@ -46,6 +47,7 @@ cmake-build-*/
 # CMake generated files
 CMakeFiles/
 CMakeCache.txt
+CMakeUserPresets.json
 cmake_install.cmake
 Makefile
 install_manifest.txt
@@ -63,6 +65,14 @@ vcpkg_installed/
 # debug information files
 *.dwo
 
-# test output & cache
+# Test Output & Cache
 Testing/
 .cache/
+coverage/
+
+# Database artifacts
+auth.json
+/database/
+
+# VS Code settings
+.vscode/

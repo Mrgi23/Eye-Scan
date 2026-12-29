@@ -1,0 +1,173 @@
+name: CI
+description: Continuous Integration Workflow
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [develop]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  WORK_DIR: "tests"
+  OUTPUT_DIR: "coverage"
+  QT_WAYLAND_DISABLE_WINDOWDECORATION: 1
+
+jobs:
+  test:
+    name: Build & Test Code
+    runs-on: ubuntu-24.04-arm
+
+    container:
+      image: debian:trixie
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Dependencies
+        run: |
+          ./scripts/install-packages.sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Check Formatting
+        run: ./scripts/clang-format.sh --check
+
+      - name: Setup Wayland
+        uses: ./.github/actions/wayland
+
+      - name: Configure & Build
+        run: ./scripts/build.sh --dir "${WORK_DIR}"
+
+      - name: Run Tests
+        run: ./scripts/run-tests.sh --coverage --output-dir "${OUTPUT_DIR}" --format xml
+
+      - name: Upload Test Results to Codecov
+        uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ${{ env.OUTPUT_DIR }}/results.xml
+          report_type: test_results
+
+      - name: Upload Coverage Report to Codecov
+        uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ${{ env.OUTPUT_DIR }}/coverage.info
+          report_type: coverage
+          disable_search: true
+          fail_ci_if_error: true
+
+      - name: Upload HTML Coverage Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-html
+          path: ${{ env.OUTPUT_DIR }}
+          retention-days: 1
+          if-no-files-found: error
+
+  pages:
+    name: Publish GitHub Pages
+    runs-on: ubuntu-24.04-arm
+
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: test
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download Coverage Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Prepare Pages Content
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          rm -rf public
+          mkdir -p public
+          cp -r artifacts/coverage-html/. public || true
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  release:
+    name: Build & Publish GitHub Release
+    runs-on: ubuntu-24.04-arm
+
+    container:
+      image: debian:trixie
+
+    permissions:
+      contents: write
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: test
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Read Version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          VERSION="$(tr -d '[:space:]' < version.txt)"
+          echo "tag=v${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "package=bin/eyescanner_${VERSION}_arm64.deb" >> "$GITHUB_OUTPUT"
+
+      - name: Install Dependencies
+        run: |
+          ./scripts/install-packages.sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Build Application
+        run: ./scripts/build.sh --package
+
+      - name: Verify Package
+        shell: bash
+        env:
+          PACKAGE: ${{ steps.version.outputs.package }}
+        run: |
+          set -euo pipefail
+
+          if [[ ! -f "$PACKAGE" ]]; then
+            echo "Error: Package $PACKAGE not found"
+            exit 1
+          fi
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: EyeScanner ${{ steps.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
+          files: ${{ steps.version.outputs.package }}
+          fail_on_unmatched_files: true
