@@ -135,6 +135,6 @@ The final representation consists of:
 - **Validity mask**: Identifies which bits are considered reliable for comparison.
 
 ## Next Steps
-For details on testing and validation methods used in this system, see [Testing & Validation](TESTING.md).
+For information on data repository infrastructure, see the [Database Infrastructure](DATABASE.md).
 
 For a more in-depth look into the hardware components, see the [Hardware Components](HARDWARE.md).

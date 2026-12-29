@@ -131,4 +131,4 @@ Deployed via GitHub Pages, coverage reports are accessible at:
 ## Next Steps
 For general project information, see the [README](../README.md).
 
-For a more detailed view of the detection algorithm, see the [Detection Algorithm](ALGORITHM.md).
+For information on data repository infrastructure, see the [Database Infrastructure](DATABASE.md).
