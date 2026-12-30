@@ -1,4 +1,13 @@
 
+<a name="v1.0.1"></a>
+## [v1.0.1](https://github.com/Mrgi23/Eye-Scan/compare/v1.0.0...v1.0.1) (2026-12-30)
+
+### Maintenance
+
+* Added changes log for the release v1.0.1
+* Added custom domain for storage URL
+
+
 <a name="v1.0.0"></a>
 ## v1.0.0 (2026-12-29)
 
