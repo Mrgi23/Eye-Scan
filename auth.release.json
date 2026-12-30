@@ -1,4 +1,4 @@
 {
-  "url": "https://mrgi23storage.blob.core.windows.net/database",
+  "url": "https://s3.mrgi23.com/database",
   "sas": "<your_sas_token_here>"
 }
